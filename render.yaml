@@ -1,8 +1,16 @@
 services:
   - type: web
-    name: da-chu-online
+    name: da-chu-vuc-dao
     runtime: node
     plan: free
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /health
+    envVars:
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        sync: false
+      - key: DATA_FILE
+        value: /data/data.json
+    # Gắn Disk (mount /data) để không mất tài khoản khi deploy lại

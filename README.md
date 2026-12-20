@@ -1,22 +1,20 @@
-# Dạ Chú Online
+# Dạ Chú: Vực Đảo
 
-Game 3D nhiều người chơi chạy trên trình duyệt. Server Node.js (express + ws) phục vụ cả giao diện lẫn kết nối thời gian thực.
+Game 3D nhiều người chơi trên trình duyệt: đăng ký/đăng nhập, 4 đảo theo cấp độ, nhiệm vụ, boss, PvP, thuật thức ngẫu nhiên, Ấn Khí, bảng xếp hạng và tài khoản admin. Server Node.js tính toàn bộ chiến đấu.
 
 ## Chạy thử trên máy
     npm install
-    npm start        # mở http://localhost:3000
+    ADMIN_PASS=matkhauadmin npm start     # mở http://localhost:3000
+Tài khoản admin: tên `admin` (hoặc biến ADMIN_USER), mật khẩu là ADMIN_PASS. Nếu không đặt ADMIN_PASS, mật khẩu ngẫu nhiên được in một lần trong log lúc server khởi động lần đầu.
 
 ## Đưa lên Render
-1. Đưa thư mục này lên một repo GitHub.
-2. Trên Render chọn New > Blueprint (dùng render.yaml) hoặc New > Web Service: Build `npm install`, Start `node server.js`.
-3. Mở địa chỉ `https://ten-app.onrender.com`. Client tự nối WebSocket về cùng địa chỉ.
-
-Lưu ý: gói free của Render ngủ khi không có người và xóa file khi deploy lại. Để giữ tiến trình người chơi, gắn Render Disk (ví dụ mount `/data`) và đặt biến môi trường `DATA_FILE=/data/data.json`.
+1. Đưa thư mục lên GitHub.
+2. Render: New > Blueprint (dùng render.yaml). Điền ADMIN_PASS khi được hỏi.
+3. Gắn Disk, mount `/data`, để giữ tài khoản khi deploy lại (DATA_FILE đã trỏ `/data/data.json`). Gói free không có Disk thì dữ liệu mất khi deploy lại.
 
 ## Điều khiển
-WASD di chuyển, chuột xoay camera, J chém, K bắn ấn, Space lướt, R vực.
-Kỹ năng nhân vật: Z X C V F B N M. Enter để chat. P hoặc Esc để tạm dừng.
+WASD di chuyển, chuột xoay camera (bấm vào màn hình để khóa chuột), J hoặc chuột trái đánh thường, Space/Shift lướt.
+Z X C V F: kỹ năng của thuật thức. B N M: kỹ năng của Ấn Khí. E: dùng cổng dịch chuyển hoặc nhận nhiệm vụ. I: kho đồ (quay thuật thức, đổi Ấn Khí, xếp hạng, bảng admin). Enter: chat.
 
-## Giới hạn hiện tại
-- Chiến đấu tính ở client (mỗi người tự đánh quỷ của mình, thấy nhau di chuyển và chat). Server chỉ giữ Ngọc, gacha, cấp độ, kho đồ, bảng xếp hạng và giới hạn tốc độ nhận thưởng, nên chưa chống gian lận hoàn toàn.
-- Chưa có PvP, đảo, nhiệm vụ, thuyền, trái ác quỷ kiểu khác. Đây là nền để mở rộng.
+## Khu vực
+Đảo Khởi Nguyên (cấp 1), Rừng Oán (cấp 10), Phế Tích Huyết (cấp 20, PvP), Đền Trăng Máu (cấp 35). Mỗi đảo có quái, nhiệm vụ và boss riêng. Cổng dịch chuyển nằm ở rìa đảo, hướng về đảo đích.

@@ -1,20 +1,44 @@
 # Dạ Chú: Vực Đảo
 
-Game 3D nhiều người chơi trên trình duyệt: đăng ký/đăng nhập, 4 đảo theo cấp độ, nhiệm vụ, boss, PvP, thuật thức ngẫu nhiên, Ấn Khí, bảng xếp hạng và tài khoản admin. Server Node.js tính toàn bộ chiến đấu.
+Game 3D nhiều người chơi trên trình duyệt (server Node.js: express + ws, server tính toàn bộ chiến đấu).
 
-## Chạy thử trên máy
+## Chạy thử
     npm install
-    ADMIN_PASS=matkhauadmin npm start     # mở http://localhost:3000
-Tài khoản admin: tên `admin` (hoặc biến ADMIN_USER), mật khẩu là ADMIN_PASS. Nếu không đặt ADMIN_PASS, mật khẩu ngẫu nhiên được in một lần trong log lúc server khởi động lần đầu.
+    ADMIN_PASS=matkhauadmin npm start        # http://localhost:3000
 
 ## Đưa lên Render
-1. Đưa thư mục lên GitHub.
-2. Render: New > Blueprint (dùng render.yaml). Điền ADMIN_PASS khi được hỏi.
-3. Gắn Disk, mount `/data`, để giữ tài khoản khi deploy lại (DATA_FILE đã trỏ `/data/data.json`). Gói free không có Disk thì dữ liệu mất khi deploy lại.
+1. Đưa thư mục lên GitHub, chọn New > Blueprint (render.yaml), điền `ADMIN_PASS`.
+2. Gắn Disk mount `/data` (DATA_FILE đã trỏ `/data/data.json`) để không mất tài khoản khi deploy lại.
+3. Biến tùy chọn: `ADMIN_USER` (mặc định admin), `TOPUP_SECRET` (bật webhook tự duyệt nạp tiền).
 
-## Điều khiển
-WASD di chuyển, chuột xoay camera (bấm vào màn hình để khóa chuột), J hoặc chuột trái đánh thường, Space/Shift lướt.
-Z X C V F: kỹ năng của thuật thức. B N M: kỹ năng của Ấn Khí. E: dùng cổng dịch chuyển hoặc nhận nhiệm vụ. I: kho đồ (quay thuật thức, đổi Ấn Khí, xếp hạng, bảng admin). Enter: chat.
+## Quái hoạt động thế nào (server/ai)
+| Trạng thái | Khi nào |
+|---|---|
+| Đứng canh | Ở trại, thỉnh thoảng đi loanh quanh trong 4 đơn vị quanh vị trí gốc |
+| Cảnh giác (0,5 giây) | Có người chơi bước vào bán kính phát hiện của quái hung hãn |
+| Truy đuổi | Chậm hơn người chơi, nên chạy là thoát |
+| Báo hiệu rồi đánh | Đứng yên 0,5 đến 1 giây (quái đổi màu) rồi mới gây sát thương, sau đó nghỉ 0,8 giây |
+| Bỏ cuộc và quay về | Người chơi ra khỏi vùng giới hạn của trại, chết, đổi đảo, hoặc 10 giây không bị đánh mà đã xa. Quay về hồi đầy máu |
 
-## Khu vực
-Đảo Khởi Nguyên (cấp 1), Rừng Oán (cấp 10), Phế Tích Huyết (cấp 20, PvP), Đền Trăng Máu (cấp 35). Mỗi đảo có quái, nhiệm vụ và boss riêng. Cổng dịch chuyển nằm ở rìa đảo, hướng về đảo đích.
+- Quái hung hãn (Oán Linh Non, Nhanh, Ảnh) chỉ nhắm trong bán kính 9 đến 14. Quái trung lập (Oán Giáp) chỉ đánh khi bị tấn công.
+- Quái bỏ qua người chơi cao hơn chúng 15 cấp.
+- Một con bị đánh thì cả trại cùng lao vào. Boss có vùng canh và giới hạn đuổi riêng.
+
+## Tính năng
+- Tài khoản, 3 quyền (player, mod, admin), 4 đảo theo cấp, trại quái, nhiệm vụ theo cấp, boss, PvP và truy nã.
+- Điểm chỉ số mỗi cấp (Sức đánh, Thể lực, Hộ thể, Linh khí), độ thông thạo mở khóa kỹ năng Z X C V F.
+- Thuật thức tạm thời (3 ngày) nhận từ quay, rơi, thương nhân (đổi hàng 30 phút) hoặc mua vĩnh viễn bằng Ngọc.
+- Vật phẩm trên thanh phím (1-3, bấm chuột được), Ấn Khí (B N M), chợ người chơi (phí 5%), tộc và chat tộc (`/t`).
+- Sự kiện tự chạy ngẫu nhiên hoặc admin bật: x2 KN, x2 Xu, mưa thuật thức, Huyết Nguyệt, xâm lăng.
+- Điều khiển: WASD, chuột xoay camera, J/Z/X/C/V/F/B/N/M, Space lướt, E cổng và nhiệm vụ, I Kho, O Cửa hàng, U Chợ, K Tộc, T Nạp, Y Admin, Alt bật/tắt chuột (hiện/ẩn con trỏ để bấm giao diện), Enter chat.
+
+## Nạp tiền (quy trình thủ công, admin quyết định tiền vào đâu)
+1. Admin vào bảng Admin, thêm "nơi nhận" bằng lệnh `Nhãn|Ngân hàng|STK|Chủ TK`, bấm tài khoản nào thì tiền nạp hiện ra tài khoản đó cho người chơi. Có thể thêm nhiều nơi nhận và đổi bất kỳ lúc nào. Admin cũng đặt tỉ giá (đ/Ngọc) và % thưởng.
+2. Người chơi chọn gói, nhận mã giao dịch, chuyển khoản đúng số tiền với nội dung là mã.
+3. Admin đối chiếu sao kê rồi bấm Duyệt: Ngọc cộng vào tài khoản. Mọi thao tác được ghi vào nhật ký.
+4. Tự động hóa (tùy chọn): đặt `TOPUP_SECRET`, cấu hình dịch vụ báo biến động số dư gửi `POST /api/topup-webhook` với header `x-secret` và body `{"code":"DCxxxxxx","amount":50000}`.
+
+Game không tự xử lý thanh toán thật. Trước khi thu tiền thật, hãy kiểm tra quy định pháp luật về kinh doanh game trực tuyến, thuế và bảo vệ người tiêu dùng tại nơi bạn hoạt động.
+
+## Giới hạn hiện tại
+Chưa có thuyền hay biển, raid, thức tỉnh thuật thức, trao đổi trực tiếp giữa hai người, âm thanh và nhạc nền.

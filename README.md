@@ -30,7 +30,24 @@ Game 3D nhiều người chơi trên trình duyệt (server Node.js: express + w
 - Thuật thức tạm thời (3 ngày) nhận từ quay, rơi, thương nhân (đổi hàng 30 phút) hoặc mua vĩnh viễn bằng Ngọc.
 - Vật phẩm trên thanh phím (1-3, bấm chuột được), Ấn Khí (B N M), chợ người chơi (phí 5%), tộc và chat tộc (`/t`).
 - Sự kiện tự chạy ngẫu nhiên hoặc admin bật: x2 KN, x2 Xu, mưa thuật thức, Huyết Nguyệt, xâm lăng.
-- Điều khiển: WASD, chuột xoay camera, J/Z/X/C/V/F/B/N/M, Space lướt, E cổng và nhiệm vụ, I Kho, O Cửa hàng, U Chợ, K Tộc, T Nạp, Y Admin, Alt bật/tắt chuột (hiện/ẩn con trỏ để bấm giao diện), Enter chat.
+- Điều khiển: WASD, chuột xoay camera, J đánh thường, Z X C V (võ), F B N M (thuật thức), G (chú cụ), Space lướt, E cổng và nhiệm vụ, I Kho, O Cửa hàng, U Chợ, K Tộc, T Nạp, Y Admin, Alt bật/tắt chuột (hiện/ẩn con trỏ để bấm giao diện), Enter chat.
+
+## Võ, mastery và chú cụ
+- Lúc đầu chỉ có **Võ Cơ Bản**: Z Thích Chú Lực (thọc chú lực về phía trước, 0 thông thạo), X Độn Thích (dịch chuyển tức thời rồi thọc, 10), C Nguyệt Thích (đòn đâm sát thương cao, 60), V Phá Vực (200).
+- Thông thạo tăng mỗi lần trúng đòn bằng kỹ năng đó. Thuật thức (F B N M) mở ở 0, 20, 50, 100. Chú cụ (G) mở ở 20.
+- **Ông Lão Chú Cụ** (Đảo Khởi Nguyên): đổi võ (kể cả về lại Võ Cơ Bản), bán hai chú cụ nhập môn rẻ, nâng cấp chú cụ (tối đa 5 bậc, mỗi bậc +10% sát thương).
+- Võ khác học ở võ sư: Võ Phong (Rừng Oán), Huyết Quyền (Phế Tích Huyết). Chú cụ tầm trung bán ở Thợ Rèn Ấn (Rừng Oán). Chú cụ mạnh nhất chỉ rơi từ boss.
+
+## Mỗi đảo làm gì
+| Đảo | Cấp | Vai trò | Boss rơi |
+|---|---|---|---|
+| Khởi Nguyên | 1 | Làm quen, Ông Lão, farm 3 trại (1-4, 5-9, 10-14) | Gậy Khắc Ấn |
+| Rừng Oán | 15 | Khu săn chính, Thợ Rèn, Võ Phong | Kiếm Mộc Oán |
+| Phế Tích Huyết | 30 | PvP và truy nã, Huyết Quyền | Lưỡi Huyết Vương |
+| Đền Trăng Máu | 45 | Quái mạnh nhất, thuật thức hiếm | Xích Đại Oán |
+Đủ cấp 15 thì sang Rừng Oán, đủ 30 sang Phế Tích Huyết, đủ 45 sang Đền Trăng Máu. Tab **Bản đồ** (nút Bản đồ trên màn hình) liệt kê lộ trình farm từng đảo.
+
+Admin có thêm lệnh tặng võ (`style`), tặng chú cụ (`tool`), đặt thông thạo (`mast`, ví dụ `vb:60`).
 
 ## Nạp tiền (quy trình thủ công, admin quyết định tiền vào đâu)
 1. Admin vào bảng Admin, thêm "nơi nhận" bằng lệnh `Nhãn|Ngân hàng|STK|Chủ TK`, bấm tài khoản nào thì tiền nạp hiện ra tài khoản đó cho người chơi. Có thể thêm nhiều nơi nhận và đổi bất kỳ lúc nào. Admin cũng đặt tỉ giá (đ/Ngọc) và % thưởng.

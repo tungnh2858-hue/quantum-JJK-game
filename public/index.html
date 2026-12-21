@@ -34,13 +34,14 @@ button:hover,button:focus-visible,button.on{background:var(--cy);color:var(--ink
 #tb{position:fixed;top:96px;right:12px;display:flex;flex-direction:column;gap:4px}#tb button{margin:0;padding:6px 10px;font-size:13px}
 #ib{position:fixed;bottom:20px;right:16px;display:flex;gap:8px}.s.it{cursor:pointer;border-color:#f4c542}#sk .s{cursor:pointer}
 #panel button small{font-weight:500}#panel select{width:auto;max-width:90%}#panel input{width:150px;margin:0}
+.s .k{position:absolute;top:2px;left:4px;font-size:11px;font-style:normal;line-height:1;color:#a9a3cf;z-index:2}.s .ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.s{line-height:1}.ic{vertical-align:-4px}#logo svg{filter:drop-shadow(0 0 14px rgba(93,230,255,.5))}
 </style></head><body>
-<div id="login"><div class="box"><div class="seal">夜</div><h1>Dạ Chú</h1><p>Vực Đảo: thế giới mở của các ấn sư săn Oán Linh.</p>
+<div id="login"><div class="box"><div id="logo"></div><h1>Dạ Chú</h1><p>Vực Đảo: thế giới mở của các ấn sư săn Oán Linh. Bạn khởi đầu chỉ với Võ Cơ Bản.</p>
 <input id="un" placeholder="Tên tài khoản" maxlength="16" autocomplete="username"><input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password">
 <div id="err"></div><button id="bLogin">Đăng nhập</button><button id="bReg">Đăng ký</button></div></div>
 <div class="ui" id="hud"><div class="bar" id="hp"><i id="hpf"></i></div><div class="bar" id="en"><i id="enf"></i></div><div class="bar" id="xp"><i id="xpf"></i></div>
 <div id="info"></div><div id="zone"><div id="zn"></div><div id="pvp">KHU PVP: người chơi có thể tấn công nhau</div></div><div id="hint"></div>
-<div id="evt"></div><div id="tb"><button data-tab="inv">Kho</button><button data-tab="shop">Cửa hàng</button><button data-tab="mk">Chợ</button><button data-tab="cl">Tộc</button><button data-tab="tu">Nạp</button><button data-tab="ad" id="tbad" style="display:none">Admin</button></div><div id="ib"></div><div id="sk"></div><div id="chat"></div><input id="ci" maxlength="120" placeholder="Enter để gửi"><div id="toast"></div></div>
+<div id="evt"></div><div id="tb"><button data-tab="inv">Kho</button><button data-tab="map">Bản đồ</button><button data-tab="shop">Cửa hàng</button><button data-tab="mk">Chợ</button><button data-tab="cl">Tộc</button><button data-tab="tu">Nạp</button><button data-tab="ad" id="tbad" style="display:none">Admin</button></div><div id="ib"></div><div id="sk"></div><div id="chat"></div><input id="ci" maxlength="120" placeholder="Enter để gửi"><div id="toast"></div></div>
 <div id="panel"><div class="box" id="pbox"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/shared.js"></script><script src="/game.js"></script></body></html>
+<script src="/shared.js"></script><script src="/icons.js"></script><script src="/game.js"></script></body></html>

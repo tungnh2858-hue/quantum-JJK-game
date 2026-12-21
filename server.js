@@ -1,13 +1,13 @@
 const express=require('express'),http=require('http'),path=require('path'),fs=require('fs'),crypto=require('crypto'),{WebSocketServer}=require('ws'),SH=require('./public/shared.js');
-const {Z,MOBS,SKT,TECH,WPN,ITEMS,EVT,MAS,PXU,PGEM,TDUR,need,base,hpMax,pad,npc,campPos,bossPos,questFor,rollTech,stock}=SH;
+const {Z,MOBS,SKT,TECH,WPN,ITEMS,EVT,MAS,PXU,PGEM,TDUR,STY,NPCL,need,base,hpMax,pad,npc,campPos,bossPos,questFor,rollTech,stock}=SH;
 const app=express();app.use(express.json({limit:'2kb'}));app.use(express.static(path.join(__dirname,'public')));app.get('/health',(q,r)=>r.send('ok'));
 // ===== Dữ liệu =====
 const FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 let DB={users:{},sess:{},market:[],clans:{},topups:[],log:[],cfg:{}};try{DB=Object.assign(DB,JSON.parse(fs.readFileSync(FILE,'utf8')))}catch(e){}
 DB.cfg=Object.assign({rate:1000,bonus:0,dests:[],active:null,stockSeed:0,nid:1},DB.cfg);
 let dirty=false;const flush=()=>{if(dirty){dirty=false;try{fs.mkdirSync(path.dirname(FILE),{recursive:true})}catch(e){}fs.writeFile(FILE,JSON.stringify(DB),()=>{})}};setInterval(flush,5000);process.on('SIGTERM',()=>{flush();setTimeout(()=>process.exit(0),300)});
-const DS=()=>({lv:1,xp:0,xu:1000,gem:0,bounty:0,tech:{},tx:{},perm:{},mast:{},wp:{w1:1},at:null,aw:'w1',q:null,items:{hp:3,en:2},st:{atk:0,hp:0,def:0,en:0},clan:null,xpb:0});
-const norm=u=>{const d=DS();u.s=Object.assign(d,u.s);u.s.items=Object.assign(d.items,u.s.items);u.s.st=Object.assign(d.st,u.s.st);return u};
+const DS=()=>({lv:1,xp:0,xu:1000,gem:0,bounty:0,tech:{},tx:{},perm:{},mast:{},wp:{},at:null,aw:null,style:'vb',styles:{vb:1},tl:{},q:null,items:{hp:3,en:2},st:{atk:0,hp:0,def:0,en:0},clan:null,xpb:0});
+const norm=u=>{const d=DS();u.s=Object.assign(d,u.s);u.s.items=Object.assign(d.items,u.s.items);u.s.st=Object.assign(d.st,u.s.st);u.s.styles=Object.assign({vb:1},u.s.styles);for(const k in u.s.wp)if(!WPN.some(x=>x.id===k))delete u.s.wp[k];if(!WPN.some(x=>x.id===u.s.aw))u.s.aw=null;if(!STY.some(x=>x.id===u.s.style))u.s.style='vb';return u};
 for(const k in DB.users)norm(DB.users[k]);
 const hash=(pw,salt)=>crypto.scryptSync(pw,salt,32).toString('hex');
 function mkUser(name,pw,role){const salt=crypto.randomBytes(8).toString('hex');DB.users[name.toLowerCase()]=norm({name,salt,h:hash(pw,salt),role,ban:0,mute:0,s:{}});dirty=true}
@@ -41,16 +41,17 @@ const pmax=p=>Math.round(hpMax(p.u.s.lv)*(1+.05*p.u.s.st.hp)),emax=p=>100+5*p.u.
 function recalc(p){p.max=pmax(p);p.emax=emax(p);p.hp=Math.min(p.hp,p.max)}
 function purge(s){const t=Date.now();for(const id in s.tx)if(s.tx[id]<t&&!s.perm[id]){delete s.tx[id];delete s.tech[id];if(s.at===id)s.at=Object.keys(s.tech)[0]||null}}
 const pts=s=>(s.lv-1)*3-s.st.atk-s.st.hp-s.st.def-s.st.en;
-function inv(p){const s=p.u.s;purge(s);send(p,{t:'inv',s:{tech:s.tech,tx:s.tx,perm:s.perm,mast:s.mast,wp:s.wp,at:s.at,aw:s.aw,q:s.q,zone:p.zone,lv:s.lv,xu:s.xu,gem:s.gem,b:s.bounty,role:p.u.role,name:p.u.name,items:s.items,st:s.st,pts:pts(s),clan:s.clan,xpb:s.xpb}})}
+function inv(p){const s=p.u.s;purge(s);send(p,{t:'inv',s:{tech:s.tech,tx:s.tx,perm:s.perm,mast:s.mast,wp:s.wp,at:s.at,aw:s.aw,style:s.style,styles:s.styles,tl:s.tl,q:s.q,zone:p.zone,lv:s.lv,xu:s.xu,gem:s.gem,b:s.bounty,role:p.u.role,name:p.u.name,items:s.items,st:s.st,pts:pts(s),clan:s.clan,xpb:s.xpb}})}
 const msg=(p,m)=>send(p,{t:'msg',m});
 const xm=(p)=>(EVN&&EVN.id==='xp2'?2:1)*(p.u.s.xpb>Date.now()?2:1),um=()=>EVN&&EVN.id==='xu2'?2:1;
-function gain(p,xp){const s=p.u.s;s.xp+=Math.round(xp*xm(p));let up=0;while(s.xp>=need(s.lv)){s.xp-=need(s.lv);s.lv++;up=1}if(up){recalc(p);p.hp=p.max;msg(p,`Lên cấp ${s.lv}! +3 điểm chỉ số (phím I)`);inv(p)}dirty=true}
+function gain(p,xp){const s=p.u.s;s.xp+=Math.round(xp*xm(p));let up=0;while(s.xp>=need(s.lv)){s.xp-=need(s.lv);s.lv++;up=1}if(up){recalc(p);p.hp=p.max;msg(p,`Lên cấp ${s.lv}! +3 điểm chỉ số (phím I)`);if(s.lv>=15&&!s.l15){s.l15=1;msg(p,'Cấp 15: đã đủ điều kiện sang Rừng Oán (cổng ở rìa đảo, xem tab Bản đồ)')}inv(p)}dirty=true}
 function grantTech(p,t,perm){const s=p.u.s,dup=s.tech[t.id]!==undefined;s.tech[t.id]=1;if(perm){s.perm[t.id]=1;delete s.tx[t.id]}else if(!s.perm[t.id])s.tx[t.id]=(dup?s.tx[t.id]:Date.now())+TDUR;if(!s.at)s.at=t.id;dirty=true;return dup}
 function aggro(m,p,t){m.tg=p.id;m.st=4;m.t=0;m.lh=t;if(m.ci!=='x')for(const o of MB)if(o!==m&&!o.dead&&o.ci===m.ci&&o.zk===m.zk&&!o.tg&&o.st===0){o.tg=p.id;o.st=4;o.t=0;o.lh=t}}
 function killM(m,p){m.dead=true;m.rt=Date.now()+(m.boss?(EVN&&EVN.id==='blood'?10000:90000):10000);EV.push({y:'die',x:m.x,z:m.z,zk:m.zk});
  const s=p.u.s;gain(p,m.xp);s.xu+=m.xu*um();
  if(s.q&&s.q.zk===m.zk&&s.q.ci===m.ci){s.q.got++;if(s.q.got>=s.q.need){gain(p,s.q.xp);s.xu+=s.q.xu;msg(p,`Hoàn thành nhiệm vụ! +${s.q.xp} KN, +${s.q.xu} Xu`);s.q=null}}
- if(R()<(m.boss?.6:.004)*(EVN&&EVN.id==='drop'?8:1)){const t=rollTech(),d=grantTech(p,t);msg(p,`Nhận thuật thức tạm thời: ${t.n}${d?' (gia hạn)':''}`)}inv(p);dirty=true}
+ if(R()<(m.boss?.6:.004)*(EVN&&EVN.id==='drop'?8:1)){const t=rollTech(),d=grantTech(p,t);msg(p,`Nhận thuật thức tạm thời: ${t.n}${d?' (gia hạn)':''}`)}
+ if(m.boss){const dr=Z[m.zk].drop;if(dr&&R()<dr.p&&!s.wp[dr.id]){s.wp[dr.id]=1;msg(p,`Boss rơi chú cụ: ${WPN.find(x=>x.id===dr.id).n}!`)}}inv(p);dirty=true}
 function hitM(m,d,p,dx,dz,kb){d=Math.max(1,Math.round(d*(.9+R()*.2)));m.hp-=d;m.kx+=dx*(kb||8);m.kz+=dz*(kb||8);EV.push({y:'dmg',x:m.x,z:m.z,v:d,c:0,zk:m.zk});
  const t=Date.now();m.lh=t;if(m.hp<=0)return killM(m,p);if(m.tg!==p.id||m.st===0||m.st===5||m.st===4){m.tg=p.id;if(m.st===0||m.st===5||m.st===4)m.st=1;m.t=0;aggro(m,p,t);m.st=1}}
 function hurtP(p,amt,k){const t=Date.now();if(p.dead||p.inv>t)return;const s=p.u.s;amt=Math.max(1,Math.round(amt*100/(100+s.lv*4+s.st.def*5)));p.hp-=amt;EV.push({y:'dmg',x:p.x,z:p.z,v:amt,c:1,zk:p.zone});
@@ -75,12 +76,16 @@ function ai(m,dt,t){
  if(q<rg){m.st=2;m.t=0}else{m.x+=dx/q*m.sp*1.15*dt;m.z+=dz/q*m.sp*1.15*dt;m.st=1}
 }
 // ===== Kỹ năng =====
-function skillOf(p,k){const s=p.u.s;let i='ZXCVF'.indexOf(k);if(i>=0){const t=TECH.find(x=>x.id===s.at);return t&&{k:t.sk[i],col:t.col,i,tid:t.id}}i='BNM'.indexOf(k);if(i>=0){const w=WPN.find(x=>x.id===s.aw);return w&&{k:w.sk[i],col:w.col,i:-1}}}
+const nearK=(p,k)=>NPCL.some(n=>n.zn===p.zone&&n.k===k&&dist(p.x,p.z,n.x,n.z)<9);
+function skillOf(p,k){const s=p.u.s;let i='ZXCV'.indexOf(k);
+ if(i>=0){const y=STY.find(x=>x.id===s.style)||STY[0];return{k:y.sk[i],col:y.col,id:y.id,ms:y.ms[i],th:y.ms,tm:1}}
+ i='FBNM'.indexOf(k);if(i>=0){const t=TECH.find(x=>x.id===s.at);return t&&{k:t.sk[i],col:t.col,id:t.id,ms:MAS[i],th:MAS,tm:t.mult}}
+ if(k==='G'){const w=WPN.find(x=>x.id===s.aw);return w&&{k:w.sk,col:w.col,id:w.id,ms:20,th:[20],tm:1}}}
 function cast(p,k,a){
  const t=Date.now();if(p.dead)return;a=num(a,7);const s=p.u.s,sk=k==='J'?{k:'basic',col:0x8ff1ff,i:-1}:skillOf(p,k);if(!sk)return;
- if(sk.i>=0&&(s.mast[sk.tid]||0)<MAS[sk.i])return msg(p,`Cần thông thạo ${MAS[sk.i]} để dùng kỹ năng này`);
+ if(sk.id&&(s.mast[sk.id]||0)<sk.ms)return msg(p,`Cần thông thạo ${sk.ms} để dùng kỹ năng này`);
  const S=SKT[sk.k];if((p.cd[k]||0)>t||p.en<S.en)return;p.en-=S.en;p.cd[k]=t+S.cd*1000*.9;
- const w=WPN.find(x=>x.id===s.aw)||WPN[0],tc=TECH.find(x=>x.id===s.at),D=base(s.lv)*(1+.03*s.st.atk)*(tc?tc.mult:1)*w.mult*(p.buff>t?1.5:1)*S.m,dx=Math.sin(a),dz=Math.cos(a);
+ const w=WPN.find(x=>x.id===s.aw),wm=w?w.mult*(1+.1*(s.tl[w.id]||0)):1,D=base(s.lv)*(1+.03*s.st.atk)*(sk.tm||1)*wm*(p.buff>t?1.5:1)*S.m,dx=Math.sin(a),dz=Math.cos(a);
  const tg=[...MB.filter(m=>!m.dead&&m.zk===p.zone),...(Z[p.zone].pvp?[...PL.values()].filter(o=>o!==p&&!o.dead&&o.zone===p.zone):[])];let hc=0;
  const hit=(o,kb)=>{hc++;o.u?hurtP(o,D,p):hitM(o,D,p,dx,dz,kb)};
  const line=(ang,len,wd)=>{const ux=Math.sin(ang),uz=Math.cos(ang);for(const o of tg){if(o.dead)continue;const ex=o.x-p.x,ez=o.z-p.z,q=Math.max(0,Math.min(len,ex*ux+ez*uz));if(Math.hypot(ex-ux*q,ez-uz*q)<wd+(o.s||1))hit(o,10)}};
@@ -91,7 +96,7 @@ function cast(p,k,a){
  else if(sh==='dash'){line(a,S.len,S.wd);const zn=Z[p.zone];let nx=p.x+dx*S.len,nz=p.z+dz*S.len;const d=dist(nx,nz,zn.x,zn.z);if(d>zn.r){nx=zn.x+(nx-zn.x)*zn.r/d;nz=zn.z+(nz-zn.z)*zn.r/d}p.x=nx;p.z=nz;p.inv=t+400;send(p,{t:'pos',x:nx,z:nz})}
  else if(sh==='heal'){p.hp=Math.min(p.max,p.hp+p.max*.25);EV.push({y:'dmg',x:p.x,z:p.z,v:'+'+Math.round(p.max*.25),c:2,zk:p.zone})}
  else if(sh==='buff')p.buff=t+7000;
- if(sk.i>=0&&hc){const o=s.mast[sk.tid]||0;s.mast[sk.tid]=Math.min(999,o+hc);if(MAS.some(x=>o<x&&s.mast[sk.tid]>=x)){msg(p,'Mở khóa kỹ năng mới!');inv(p)}dirty=true}
+ if(sk.id&&hc){const o=s.mast[sk.id]||0,nw=Math.min(999,o+hc);s.mast[sk.id]=nw;if(sk.th.some(x=>o<x&&nw>=x)){msg(p,'Mở khóa kỹ năng mới!');inv(p)}dirty=true}
  EV.push({y:sh==='circle'?'nova':sh,x:p.x,z:p.z,a,r:S.r||S.len||5,c:sk.col,zk:p.zone,id:p.id});
 }
 function respawn(p,zk){p.zone=zk;const z=Z[zk];p.x=z.x;p.z=z.z;p.dead=0;p.hp=p.max;p.en=p.emax;p.inv=Date.now()+2500;send(p,{t:'pos',x:p.x,z:p.z});inv(p)}
@@ -136,6 +141,9 @@ function admin(p,m){
  else if(c==='lv'){s.lv=Math.max(1,Math.min(999,v|0));s.xp=0;logA(p.u.name,`Đặt cấp ${s.lv} cho ${rec.name}`);if(tp){recalc(tp);tp.hp=tp.max}}
  else if(c==='tech'||c==='techp'){const t=TECH.find(x=>x.id===v);if(!t)return res('Mã thuật thức t1..t13');if(tp)grantTech(tp,t,c==='techp');else{s.tech[t.id]=1;if(c==='techp'){s.perm[t.id]=1;delete s.tx[t.id]}else if(!s.perm[t.id])s.tx[t.id]=Date.now()+TDUR;s.at=s.at||t.id}logA(p.u.name,`${c} ${v} cho ${rec.name}`)}
  else if(c==='item'){const[k,n]=String(v).split(':');if(!ITEMS[k])return res('Mã: hp, en, xps');s.items[k]=(s.items[k]||0)+(n|0||1);logA(p.u.name,`Vật phẩm ${v} cho ${rec.name}`)}
+ else if(c==='style'&&STY.some(x=>x.id===v)){s.styles[v]=1;s.style=v;logA(p.u.name,`Tặng võ ${v} cho ${rec.name}`)}
+ else if(c==='tool'&&WPN.some(x=>x.id===v)){s.wp[v]=1;logA(p.u.name,`Tặng chú cụ ${v} cho ${rec.name}`)}
+ else if(c==='mast'){const[id,n]=String(v).split(':');s.mast[id]=Math.max(0,n|0);logA(p.u.name,`Đặt thông thạo ${v} cho ${rec.name}`)}
  else if(c==='role'&&['player','mod','admin'].includes(v)&&rec!==p.u){rec.role=v;logA(p.u.name,`Đặt quyền ${v} cho ${rec.name}`)}
  else if(c==='ban'&&rec.role!=='admin'){rec.ban=String(v||1).slice(0,60);if(tp)tp.ws.close();logA(p.u.name,`Khóa ${rec.name}: ${v}`)}else if(c==='unban'){rec.ban=0;logA(p.u.name,'Mở khóa '+rec.name)}
  else return res('Lệnh không hợp lệ');
@@ -159,8 +167,11 @@ W.on('connection',ws=>{
   else if(m.t==='q'){const n=npc(p.zone);if(dist(p.x,p.z,n.x,n.z)>9)return;if(s.q)return msg(p,`Nhiệm vụ đang làm: ${s.q.got}/${s.q.need} ${MOBS[s.q.mob].n}`);if(Z[p.zone].lv>s.lv)return;
    const q=questFor(p.zone,s.lv);s.q=Object.assign({zk:p.zone,got:0},q);msg(p,`Nhận nhiệm vụ: hạ ${q.need} ${MOBS[q.mob].n} (trại quái trên đảo)`);inv(p);dirty=true}
   else if(m.t==='roll'){if(s.xu<500)return msg(p,'Không đủ Xu');s.xu-=500;const tc=rollTech(),d=grantTech(p,tc);inv(p);send(p,{t:'rolled',id:tc.id,dup:d})}
-  else if(m.t==='eq'){if(m.at&&s.tech[m.at]!==undefined)s.at=m.at;if(m.aw&&s.wp[m.aw])s.aw=m.aw;inv(p);dirty=true}
-  else if(m.t==='buy'){const w=WPN.find(x=>x.id===m.w);if(!w||s.wp[w.id]||s.xu<w.price)return msg(p,'Không thể mua');s.xu-=w.price;s.wp[w.id]=1;inv(p);dirty=true}
+  else if(m.t==='eq'){if(m.at&&s.tech[m.at]!==undefined)s.at=m.at;if(m.aw==='none')s.aw=null;else if(m.aw&&s.wp[m.aw])s.aw=m.aw;inv(p);dirty=true}
+  else if(m.t==='buy'){const w=WPN.find(x=>x.id===m.w);if(!w||s.wp[w.id]||!w.at||!nearK(p,w.at)||s.xu<w.price)return msg(p,'Không thể mua (đứng gần người bán và đủ Xu)');s.xu-=w.price;s.wp[w.id]=1;inv(p);dirty=true}
+  else if(m.t==='tup'){const w=WPN.find(x=>x.id===m.w);if(!w||!s.wp[w.id]||(!nearK(p,'old')&&!nearK(p,'smith')))return msg(p,'Hãy đứng gần Ông Lão hoặc Thợ Rèn');const lv=s.tl[w.id]||0,c=Math.round(Math.max(500,w.price*.5)*(lv+1));if(lv>=5)return msg(p,'Đã nâng tối đa');if(s.xu<c)return msg(p,'Cần '+c+' Xu');s.xu-=c;s.tl[w.id]=lv+1;inv(p);dirty=true}
+  else if(m.t==='sty'){const y=STY.find(x=>x.id===m.id);if(!y||!s.styles[y.id])return;if(!nearK(p,'old'))return msg(p,'Hãy gặp Ông Lão Chú Cụ ở Đảo Khởi Nguyên để đổi võ');s.style=y.id;inv(p);dirty=true;msg(p,'Đã đổi sang '+y.n)}
+  else if(m.t==='bsty'){const y=STY.find(x=>x.id===m.id);if(!y||s.styles[y.id]||!nearK(p,'dojo:'+y.id)||s.xu<y.price)return msg(p,'Không thể học (đứng gần võ sư và đủ Xu)');s.xu-=y.price;s.styles[y.id]=1;s.style=y.id;inv(p);dirty=true}
   else if(m.t==='buyi'){const it=ITEMS[m.i];if(!it||s.xu<it.price)return msg(p,'Không đủ Xu');s.xu-=it.price;s.items[m.i]=(s.items[m.i]||0)+1;inv(p);dirty=true}
   else if(m.t==='buys'){const sl=Math.floor(t/1800000)+DB.cfg.stockSeed,tc=TECH.find(x=>x.id===m.id);if(!tc||!stock(sl).includes(tc.id))return msg(p,'Thương nhân không còn bán');if(s.xu<PXU[tc.r])return msg(p,'Không đủ Xu');s.xu-=PXU[tc.r];grantTech(p,tc);inv(p);msg(p,`Mua ${tc.n} (tạm thời 3 ngày)`)}
   else if(m.t==='buyp'){const tc=TECH.find(x=>x.id===m.id);if(!tc||s.perm[tc.id])return;if(s.gem<PGEM[tc.r])return msg(p,'Không đủ Ngọc');s.gem-=PGEM[tc.r];grantTech(p,tc,1);inv(p);msg(p,`Đã sở hữu vĩnh viễn ${tc.n}`)}

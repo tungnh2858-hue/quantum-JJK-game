@@ -11,7 +11,7 @@ market:'<path d="M3 5h3l3 11h9l3-8H7"/><circle cx="10" cy="20" r="1.5" fill="cur
 topup:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',admin:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
 npc:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 z_kn:'<path d="M3 20l9-15 9 15z"/><path d="M9 20l3-5 3 5"/>',z_rg:'<path d="M12 3l6 9h-4l5 7H5l5-7H6z"/><path d="M12 19v3"/>',z_pt:'<path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="3"/>',z_dt:'<path d="M3 7h18M5 11h14M7 7v14M17 7v14"/>',boss:'<circle cx="12" cy="11" r="7"/><circle cx="9" cy="11" r="1.5" fill="currentColor"/><circle cx="15" cy="11" r="1.5" fill="currentColor"/><path d="M9 18v3M12 18v3M15 18v3"/>',
-fist:'<path d="M6 11V6a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v1a2 2 0 0 1 4 1v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/>'};
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',fist:'<path d="M6 11V6a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v1a2 2 0 0 1 4 1v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/>'};
 const IM={inv:'inv',shop:'shop',mk:'market',cl:'clan',tu:'topup',lb:'star',ad:'admin',map:'map',npc:'npc'},ZI={kn:'z_kn',rg:'z_rg',pt:'z_pt',dt:'z_dt'};
 const ic=(n,c,s)=>`<svg class="ic" viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const hx=h=>'#'+h.toString(16).padStart(6,'0');

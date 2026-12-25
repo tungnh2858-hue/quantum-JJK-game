@@ -28,7 +28,7 @@ const TECH=[T('t1','Vân Ảnh','P',0x8fb0ff,1,['bolt','arc','nova','dash','buff
  T('t13','Vô Cực','L',0xffffff,2,['bolt','nova','dash','buff','ult'])];
 const WPN=[{id:'c1',n:'Dao Cùn Nhiễm Chú',price:800,mult:1.03,col:0xb8a0ff,sk:'arc',at:'old'},{id:'c2',n:'Gậy Khắc Ấn',price:1500,mult:1.05,col:0x9fd0ff,sk:'fan',at:'old'},
  {id:'c3',n:'Kiếm Mộc Oán',price:20000,mult:1.3,col:0x3fe8a0,sk:'dash',at:'smith'},{id:'c4',n:'Lưỡi Huyết Vương',price:90000,mult:1.55,col:0xff3a5a,sk:'thrust',at:null},{id:'c5',n:'Xích Đại Oán',price:200000,mult:1.9,col:0xc7a0ff,sk:'ult',at:null}];
-const STY=[{id:'vb',n:'Võ Cơ Bản',col:0xc2002f,price:0,ms:[0,10,60,200],sk:['thrust','blink','nguyet','nova']},{id:'vp',n:'Võ Phong',col:0x4d8bff,price:20000,ms:[0,15,70,200],sk:['bolt','fan','dash','nova']},{id:'vh',n:'Huyết Quyền',col:0xff3a5a,price:80000,ms:[0,20,80,220],sk:['arc','heal','dash','ult']}];
+const STY=[{id:'vb',n:'Võ Cơ Bản',col:0x3aa0ff,price:0,ms:[0,10,60,200],sk:['thrust','blink','nguyet','nova']},{id:'vp',n:'Võ Phong',col:0x4d8bff,price:20000,ms:[0,15,70,200],sk:['bolt','fan','dash','nova']},{id:'vh',n:'Huyết Quyền',col:0xff3a5a,price:80000,ms:[0,20,80,220],sk:['arc','heal','dash','ult']}];
 const NPCL=[];const addN=(zn,k,dx,dz,n)=>NPCL.push({k,zn,x:Z[zn].x+dx,z:Z[zn].z+dz,n});
 for(const k in Z)addN(k,'quest',7,0,'Nhận nhiệm vụ');addN('kn','old',-7,4,'Ông Lão Chú Cụ');addN('rg','smith',-7,4,'Thợ Rèn Ấn');addN('rg','dojo:vp',0,-8,'Võ sư Phong');addN('pt','dojo:vh',-7,4,'Võ sư Huyết');
 

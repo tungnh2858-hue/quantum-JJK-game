@@ -59,3 +59,8 @@ Game không tự xử lý thanh toán thật. Trước khi thu tiền thật, h�
 
 ## Giới hạn hiện tại
 Chưa có thuyền hay biển, raid, thức tỉnh thuật thức, trao đổi trực tiếp giữa hai người, âm thanh và nhạc nền.
+
+## Đồ họa
+- Thanh dưới màn hình hai hàng: hàng trên là vật phẩm 1-3, nút bật/tắt chuột (Alt) và Bản đồ; hàng dưới là các ô kỹ năng J Z X C V F B N M G. Ô viền xanh ngọc phát sáng là kỹ năng sẵn sàng, ô xám là chưa đủ thông thạo.
+- Nhân vật có đủ tay (cầm chú cụ bằng tay phải), chân, tay chân đung đưa khi chạy, chú lực xanh lam bao quanh người và ở hai bàn tay, đòn đánh có lõi trắng viền xanh kèm tia lửa.
+- Bản đồ: bầu trời có sao và mây, biển có sóng động, đảo có đá viền, sân trung tâm, lối đi đến cổng, cây, thông, đèn đá, nấm phát sáng, cột vỡ và pha lê tùy từng đảo, có bóng đổ.

@@ -32,11 +32,13 @@ Game 3D nhiều người chơi trên trình duyệt (server Node.js: express + w
 - Sự kiện tự chạy ngẫu nhiên hoặc admin bật: x2 KN, x2 Xu, mưa thuật thức, Huyết Nguyệt, xâm lăng.
 - Điều khiển: WASD, chuột xoay camera, J đánh thường, Z X C V (võ), F B N M (thuật thức), G (chú cụ), Space lướt, E cổng và nhiệm vụ, I Kho, O Cửa hàng, U Chợ, K Tộc, T Nạp, Y Admin, Alt bật/tắt chuột (hiện/ẩn con trỏ để bấm giao diện), Enter chat.
 
-## Võ, mastery và chú cụ
-- Lúc đầu chỉ có **Võ Cơ Bản**: Z Thích Chú Lực (thọc chú lực về phía trước, 0 thông thạo), X Độn Thích (dịch chuyển tức thời rồi thọc, 10), C Nguyệt Thích (đòn đâm sát thương cao, 60), V Phá Vực (200).
-- Thông thạo tăng mỗi lần trúng đòn bằng kỹ năng đó. Thuật thức (F B N M) mở ở 0, 20, 50, 100. Chú cụ (G) mở ở 20.
-- **Ông Lão Chú Cụ** (Đảo Khởi Nguyên): đổi võ (kể cả về lại Võ Cơ Bản), bán hai chú cụ nhập môn rẻ, nâng cấp chú cụ (tối đa 5 bậc, mỗi bậc +10% sát thương).
-- Võ khác học ở võ sư: Võ Phong (Rừng Oán), Huyết Quyền (Phế Tích Huyết). Chú cụ tầm trung bán ở Thợ Rèn Ấn (Rừng Oán). Chú cụ mạnh nhất chỉ rơi từ boss.
+## Hotbar 1-2-3-4, võ và mastery
+- Thanh dưới có 4 ô: **1 Võ, 2 Thuật thức, 3 Chú cụ, 4 Vật phẩm**. Lúc đầu chỉ ô 1 có đồ (Võ Cơ Bản), các ô còn lại để trống cho tới khi bạn có thuật thức, chú cụ, vật phẩm.
+- Nhấn số để chọn ô: các kỹ năng của ô đó hiện ở hàng trên, dùng bằng **Z X C V F**. Nhấn lại số đó để ẩn. **J** hoặc chuột trái là đòn đánh thường, luôn dùng được.
+- **Võ Cơ Bản:** Z Lao Thân (0 mastery): lao người về phía trước và đánh trúng mọi thứ trên đường. X Thích Hồn (10): đòn đâm vào linh hồn, sát thương lớn và đánh được kẻ miễn sát thương vật lý. C Chú Lực Thích (20): 98% là đòn đâm bọc chú lực mạnh gấp 1,5 lần đòn thường, 2% ra **Nguyệt Bạo** (sát thương gấp 5 lần, kèm chớp sáng).
+- **Oán Ảnh** (quái ma ở Đền Trăng Máu) chỉ chịu 10% sát thương vật lý (đòn thường, Lao Thân). Thích Hồn và chiêu chú lực đánh đủ sát thương.
+- Mastery tăng mỗi lần trúng đòn bằng kỹ năng. Thuật thức mở Z 0, X 20, C 50, V 100, F 170. Chú cụ có một kỹ năng ở phím Z, mở ở 20.
+- **Ông Lão Chú Cụ** (Đảo Khởi Nguyên): đổi võ, bán hai chú cụ nhập môn rẻ, nâng cấp chú cụ (tối đa 5 bậc). Võ Phong học ở Rừng Oán, Huyết Quyền ở Phế Tích Huyết.
 
 ## Mỗi đảo làm gì
 | Đảo | Cấp | Vai trò | Boss rơi |
@@ -45,7 +47,7 @@ Game 3D nhiều người chơi trên trình duyệt (server Node.js: express + w
 | Rừng Oán | 15 | Khu săn chính, Thợ Rèn, Võ Phong | Kiếm Mộc Oán |
 | Phế Tích Huyết | 30 | PvP và truy nã, Huyết Quyền | Lưỡi Huyết Vương |
 | Đền Trăng Máu | 45 | Quái mạnh nhất, thuật thức hiếm | Xích Đại Oán |
-Đủ cấp 15 thì sang Rừng Oán, đủ 30 sang Phế Tích Huyết, đủ 45 sang Đền Trăng Máu. Tab **Bản đồ** (nút Bản đồ trên màn hình) liệt kê lộ trình farm từng đảo.
+Mỗi đảo bán kính 80 đơn vị, hai đảo cách nhau khoảng 100 đơn vị nước. Đủ cấp 15 thì sang Rừng Oán, đủ 30 sang Phế Tích Huyết, đủ 45 sang Đền Trăng Máu. Tab **Bản đồ** (nút Bản đồ trên màn hình) liệt kê lộ trình farm từng đảo.
 
 Admin có thêm lệnh tặng võ (`style`), tặng chú cụ (`tool`), đặt thông thạo (`mast`, ví dụ `vb:60`).
 

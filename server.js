@@ -6,7 +6,7 @@ const FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 let DB={users:{},sess:{},market:[],clans:{},topups:[],log:[],cfg:{}};try{DB=Object.assign(DB,JSON.parse(fs.readFileSync(FILE,'utf8')))}catch(e){}
 DB.cfg=Object.assign({rate:1000,bonus:0,dests:[],active:null,stockSeed:0,nid:1},DB.cfg);
 let dirty=false;const flush=()=>{if(dirty){dirty=false;try{fs.mkdirSync(path.dirname(FILE),{recursive:true})}catch(e){}fs.writeFile(FILE,JSON.stringify(DB),()=>{})}};setInterval(flush,5000);process.on('SIGTERM',()=>{flush();setTimeout(()=>process.exit(0),300)});
-const DS=()=>({lv:1,xp:0,xu:1000,gem:0,bounty:0,tech:{},tx:{},perm:{},mast:{},wp:{},at:null,aw:null,style:'vb',styles:{vb:1},tl:{},q:null,items:{hp:3,en:2},st:{atk:0,hp:0,def:0,en:0},clan:null,xpb:0});
+const DS=()=>({lv:1,xp:0,xu:1000,gem:0,bounty:0,tech:{},tx:{},perm:{},mast:{},wp:{},at:null,aw:null,style:'vb',styles:{vb:1},tl:{},q:null,items:{hp:0,en:0,xps:0},st:{atk:0,hp:0,def:0,en:0},clan:null,xpb:0});
 const norm=u=>{const d=DS();u.s=Object.assign(d,u.s);u.s.items=Object.assign(d.items,u.s.items);u.s.st=Object.assign(d.st,u.s.st);u.s.styles=Object.assign({vb:1},u.s.styles);for(const k in u.s.wp)if(!WPN.some(x=>x.id===k))delete u.s.wp[k];if(!WPN.some(x=>x.id===u.s.aw))u.s.aw=null;if(!STY.some(x=>x.id===u.s.style))u.s.style='vb';return u};
 for(const k in DB.users)norm(DB.users[k]);
 const hash=(pw,salt)=>crypto.scryptSync(pw,salt,32).toString('hex');
@@ -29,13 +29,13 @@ const PL=new Map(),R=Math.random,dist=(a,b,c,d)=>Math.hypot(a-c,b-d),num=(v,m=1e
 let nid=1,EV=[],MB=[],EVN=null,nextEvt=Date.now()+180000;
 const send=(p,o)=>p.ws.readyState===1&&p.ws.send(JSON.stringify(o)),all=o=>{const j=JSON.stringify(o);PL.forEach(q=>q.ws.readyState===1&&q.ws.send(j))};
 const BOSSD={b:'agg',ag:14,wu:1};
-function setStats(m){const zn=Z[m.zk];
+function setStats(m){const zn=Z[m.zk];m.eth=m.boss?0:(MOBS[m.ty].eth||0);
  if(m.boss){m.max=zn.boss.hp;m.atk=zn.boss.atk;m.sp=5;m.s=2.4;m.xp=zn.boss.lv*400;m.xu=zn.boss.lv*300}
  else{const b=MOBS[m.ty];m.max=Math.round(b.hp*(1+m.lv*.22));m.atk=b.atk*(1+m.lv*.12);m.sp=b.sp;m.s=b.s;m.xp=Math.round(b.xp*(1+m.lv*.3));m.xu=Math.round(b.xu*(1+m.lv*.2))}m.hp=m.max}
 function mkMob(k,ci,cp,c,boss,tmp){const a=R()*6.283,d=R()*7,zn=Z[k];
  const m={id:nid++,zk:k,ci,boss:!!boss,tmp:!!tmp,ty:boss?'boss':c[0],lv:boss?zn.boss.lv:c[1]+Math.floor(R()*(c[2]-c[1]+1)),cx:cp.x,cz:cp.z,hx:cp.x+Math.cos(a)*d,hz:cp.z+Math.sin(a)*d,leash:tmp?90:boss?40:26,st:0,t:0,tg:0,dead:false,rt:0,kx:0,kz:0,ry:0,wc:R()*3,wx:0,wz:0,lh:0};
  m.x=m.hx;m.z=m.hz;m.wx=m.x;m.wz=m.z;setStats(m);return m}
-for(const k in Z){Z[k].camps.forEach((c,i)=>{const cp=campPos(k,i);for(let j=0;j<5;j++)MB.push(mkMob(k,'c'+i,cp,c))});MB.push(mkMob(k,'b',bossPos(k),null,1))}
+for(const k in Z){Z[k].camps.forEach((c,i)=>{const cp=campPos(k,i);for(let j=0;j<6;j++)MB.push(mkMob(k,'c'+i,cp,c))});MB.push(mkMob(k,'b',bossPos(k),null,1))}
 // ===== Người chơi =====
 const pmax=p=>Math.round(hpMax(p.u.s.lv)*(1+.05*p.u.s.st.hp)),emax=p=>100+5*p.u.s.st.en;
 function recalc(p){p.max=pmax(p);p.emax=emax(p);p.hp=Math.min(p.hp,p.max)}
@@ -77,17 +77,18 @@ function ai(m,dt,t){
 }
 // ===== Kỹ năng =====
 const nearK=(p,k)=>NPCL.some(n=>n.zn===p.zone&&n.k===k&&dist(p.x,p.z,n.x,n.z)<9);
-function skillOf(p,k){const s=p.u.s;let i='ZXCV'.indexOf(k);
- if(i>=0){const y=STY.find(x=>x.id===s.style)||STY[0];return{k:y.sk[i],col:y.col,id:y.id,ms:y.ms[i],th:y.ms,tm:1}}
- i='FBNM'.indexOf(k);if(i>=0){const t=TECH.find(x=>x.id===s.at);return t&&{k:t.sk[i],col:t.col,id:t.id,ms:MAS[i],th:MAS,tm:t.mult}}
- if(k==='G'){const w=WPN.find(x=>x.id===s.aw);return w&&{k:w.sk,col:w.col,id:w.id,ms:20,th:[20],tm:1}}}
-function cast(p,k,a){
- const t=Date.now();if(p.dead)return;a=num(a,7);const s=p.u.s,sk=k==='J'?{k:'basic',col:0x8ff1ff,i:-1}:skillOf(p,k);if(!sk)return;
+function skillOf(p,k,c){const s=p.u.s,i='ZXCVF'.indexOf(k);if(i<0)return null;
+ if(c==='v'){const y=STY.find(x=>x.id===s.style)||STY[0];return{k:y.sk[i],col:y.col,id:y.id,ms:y.ms[i],th:y.ms,tm:1}}
+ if(c==='t'){const t=TECH.find(x=>x.id===s.at);return t&&{k:t.sk[i],col:t.col,id:t.id,ms:MAS[i],th:MAS,tm:t.mult}}
+ if(c==='c'&&i===0){const w=WPN.find(x=>x.id===s.aw);return w&&{k:w.sk,col:w.col,id:w.id,ms:20,th:[20],tm:1}}
+ return null}
+function cast(p,k,a,cat){
+ const t=Date.now();if(p.dead)return;a=num(a,7);const s=p.u.s,sk=k==='J'?{k:'basic',col:0x8ff1ff,i:-1}:skillOf(p,k,cat);if(!sk||!sk.k)return;
  if(sk.id&&(s.mast[sk.id]||0)<sk.ms)return msg(p,`Cần thông thạo ${sk.ms} để dùng kỹ năng này`);
- const S=SKT[sk.k];if((p.cd[k]||0)>t||p.en<S.en)return;p.en-=S.en;p.cd[k]=t+S.cd*1000*.9;
- const w=WPN.find(x=>x.id===s.aw),wm=w?w.mult*(1+.1*(s.tl[w.id]||0)):1,D=base(s.lv)*(1+.03*s.st.atk)*(sk.tm||1)*wm*(p.buff>t?1.5:1)*S.m,dx=Math.sin(a),dz=Math.cos(a);
+ const S=SKT[sk.k];const ck=(cat||'')+k;if((p.cd[ck]||0)>t||p.en<S.en)return;p.en-=S.en;p.cd[ck]=t+S.cd*1000*.9;
+ let mult=S.m,proc=0;if(S.proc&&R()<S.proc){proc=1;mult=S.pm}const dty=S.dt||(cat==='t'?'chu':'phys');const w=WPN.find(x=>x.id===s.aw),wm=w?w.mult*(1+.1*(s.tl[w.id]||0)):1,D=base(s.lv)*(1+.03*s.st.atk)*(sk.tm||1)*wm*(p.buff>t?1.5:1)*mult,dx=Math.sin(a),dz=Math.cos(a);
  const tg=[...MB.filter(m=>!m.dead&&m.zk===p.zone),...(Z[p.zone].pvp?[...PL.values()].filter(o=>o!==p&&!o.dead&&o.zone===p.zone):[])];let hc=0;
- const hit=(o,kb)=>{hc++;o.u?hurtP(o,D,p):hitM(o,D,p,dx,dz,kb)};
+ const hit=(o,kb)=>{hc++;if(o.u)hurtP(o,D,p);else{const dm=(o.eth&&dty==='phys')?D*.1:D;hitM(o,dm,p,dx,dz,kb);if(dm<D)EV.push({y:'dmg',x:o.x,z:o.z+.5,v:'Miễn vật lý',c:3,zk:o.zk})}};
  const line=(ang,len,wd)=>{const ux=Math.sin(ang),uz=Math.cos(ang);for(const o of tg){if(o.dead)continue;const ex=o.x-p.x,ez=o.z-p.z,q=Math.max(0,Math.min(len,ex*ux+ez*uz));if(Math.hypot(ex-ux*q,ez-uz*q)<wd+(o.s||1))hit(o,10)}};
  const sh=S.sh;
  if(sh==='arc'){for(const o of tg){if(o.dead)continue;const ex=o.x-p.x,ez=o.z-p.z,d=Math.hypot(ex,ez)||1;if(d<S.r+(o.s||1)&&(ex*dx+ez*dz)/d>Math.cos(S.w/2))hit(o,12)}}
@@ -97,7 +98,7 @@ function cast(p,k,a){
  else if(sh==='heal'){p.hp=Math.min(p.max,p.hp+p.max*.25);EV.push({y:'dmg',x:p.x,z:p.z,v:'+'+Math.round(p.max*.25),c:2,zk:p.zone})}
  else if(sh==='buff')p.buff=t+7000;
  if(sk.id&&hc){const o=s.mast[sk.id]||0,nw=Math.min(999,o+hc);s.mast[sk.id]=nw;if(sk.th.some(x=>o<x&&nw>=x)){msg(p,'Mở khóa kỹ năng mới!');inv(p)}dirty=true}
- EV.push({y:sh==='circle'?'nova':sh,x:p.x,z:p.z,a,r:S.r||S.len||5,c:sk.col,zk:p.zone,id:p.id});
+ EV.push({y:sh==='circle'?'nova':sh,x:p.x,z:p.z,a,r:S.r||S.len||5,c:sk.col,zk:p.zone,id:p.id});if(proc){EV.push({y:'flash',x:p.x+dx*4,z:p.z+dz*4,a,r:10,c:0xffffff,zk:p.zone});msg(p,'Nguyệt Bạo!')}
 }
 function respawn(p,zk){p.zone=zk;const z=Z[zk];p.x=z.x;p.z=z.z;p.dead=0;p.hp=p.max;p.en=p.emax;p.inv=Date.now()+2500;send(p,{t:'pos',x:p.x,z:p.z});inv(p)}
 const find=n=>[...PL.values()].find(p=>p.u.name.toLowerCase()===String(n||'').toLowerCase()),recOf=n=>DB.users[String(n||'').toLowerCase()];
@@ -161,7 +162,7 @@ W.on('connection',ws=>{
   if(m.t==='mv'){const dt=Math.min(1,(t-p.lt)/1000);p.lt=t;if(p.dead)return;const lim=12*1.6*dt+(p.inv>t?50*dt+3:0)+1.5;let nx=num(m.x),nz=num(m.z);
    if(dist(nx,nz,p.x,p.z)>lim&&!(m.d&&dist(nx,nz,p.x,p.z)<40*dt+6)){send(p,{t:'pos',x:p.x,z:p.z});return}
    const zn=Z[p.zone],d=dist(nx,nz,zn.x,zn.z);if(d>zn.r){nx=zn.x+(nx-zn.x)*zn.r/d;nz=zn.z+(nz-zn.z)*zn.r/d}p.x=nx;p.z=nz;p.ry=num(m.ry,7);if(m.d)p.inv=Math.max(p.inv,t+300)}
-  else if(m.t==='sk')cast(p,String(m.k),m.a);
+  else if(m.t==='sk')cast(p,String(m.k),m.a,String(m.c||''));
   else if(m.t==='tp'){const to=m.z;if(!Z[to]||to===p.zone||p.dead)return;const pd=pad(p.zone,to);if(dist(p.x,p.z,pd.x,pd.z)>6)return msg(p,'Hãy đứng gần cổng dịch chuyển');if(Z[to].lv>s.lv)return msg(p,`Cần cấp ${Z[to].lv} để vào ${Z[to].n}`);
    const o=pad(to,p.zone);respawn(p,to);p.x=o.x+(Z[to].x-o.x)*.15;p.z=o.z+(Z[to].z-o.z)*.15;send(p,{t:'pos',x:p.x,z:p.z});msg(p,'Đến '+Z[to].n)}
   else if(m.t==='q'){const n=npc(p.zone);if(dist(p.x,p.z,n.x,n.z)>9)return;if(s.q)return msg(p,`Nhiệm vụ đang làm: ${s.q.got}/${s.q.need} ${MOBS[s.q.mob].n}`);if(Z[p.zone].lv>s.lv)return;
